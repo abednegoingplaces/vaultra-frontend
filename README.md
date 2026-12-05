@@ -10,7 +10,7 @@ Private file storage in the browser: sign up, upload files (they go straight to 
 | --- | --- | --- |
 | Framework | **Next.js 16** (App Router) + **React 19** | Pages, routing and builds |
 | Language | **TypeScript** | Types match the API's responses |
-| Styling | **Tailwind CSS 4** | Fast, consistent styling without CSS files |
+| Styling | **Tailwind CSS 4** + IBM Plex (bundled via `@fontsource`) | Consistent styling; fonts don't depend on Google at build time |
 | Uploads | **XMLHttpRequest** to a presigned B2 URL | Shows a live progress bar; the file never passes through the API |
 | Hosting | **Vercel** | Deploys on every push to `main` |
 
@@ -27,13 +27,19 @@ Download ──>  /files/{id}/download    ──>  short-lived B2 link opens in 
 ```
 src/
   app/
-    layout.tsx       # wraps every page in the AuthProvider
-    page.tsx         # sign in / create account
-    files/page.tsx   # the dashboard: tabs, drag-and-drop upload, download, delete
-  components/Logo.tsx
+    layout.tsx             # site-wide metadata (title template, Open Graph, JSON-LD), fonts, AuthProvider
+    page.tsx               # public intro: what Vaultra is, how it works, limits
+    login/ signup/         # the sign-in form (shared AuthForm component)
+    files/                 # the dashboard (noindex): tabs, upload, download, delete, delete account
+    privacy/ terms/        # legal pages
+    robots.ts sitemap.ts   # crawler rules and sitemap
+    opengraph-image.tsx    # share card for links posted on WhatsApp, X, LinkedIn
+    icon.svg not-found.tsx
+  components/              # Logo, AuthForm, SiteFooter, LegalPage
   lib/
-    api.ts           # the ONLY place that calls the API (types, token storage, upload)
-    auth.tsx         # signed-in user state: login, signup, logout
+    api.ts                 # the ONLY place that calls the API (types, token storage, upload)
+    auth.tsx               # signed-in user state: login, signup, logout
+    site.ts                # site URL, name and description used by metadata
 ```
 
 ## Run it locally

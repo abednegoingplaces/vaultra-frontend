@@ -1,115 +1,113 @@
 'use client'
 
-// Sign in or create an account. Signed-in users go straight to /files.
+// Public intro page. Signed-in visitors go straight to /files.
 
-import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Logo } from '@/components/Logo'
+import { SiteFooter } from '@/components/SiteFooter'
 import { useAuth } from '@/lib/auth'
 
-const input =
-  'mt-1 w-full rounded-md border border-line bg-white px-3 py-2 outline-none focus:border-accent'
+const SAMPLE = [
+  { badge: 'IMG', color: 'bg-[#e4ede6] text-[#2f5a3a]', name: 'graduation-photo.jpg', meta: '3.2 MB' },
+  { badge: 'DOC', color: 'bg-[#e2e8ef] text-[#2e4a66]', name: 'lease-agreement.pdf', meta: '418 KB' },
+  { badge: 'VID', color: 'bg-[#f1e4e0] text-[#7a3b2c]', name: 'match-highlights.mp4', meta: '64 MB' },
+  { badge: 'FILE', color: 'bg-[#e9e6e0] text-[#57534c]', name: 'project-backup.zip', meta: '12 MB' },
+]
 
 export default function Home() {
-  const { user, loading, login, signup } = useAuth()
+  const { user, loading } = useAuth()
   const router = useRouter()
-  const [mode, setMode] = useState<'login' | 'signup'>('login')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     if (!loading && user) router.replace('/files')
   }, [loading, user, router])
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault()
-    setError(null)
-    setBusy(true)
-    try {
-      if (mode === 'login') await login(email, password)
-      else await signup(email, password)
-      router.replace('/files')
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong')
-    } finally {
-      setBusy(false)
-    }
-  }
-
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-16">
-      <div className="w-full max-w-sm">
-        <Logo />
-        <h1 className="mt-6 text-2xl font-semibold">
-          {mode === 'login' ? 'Log in' : 'Create an account'}
-        </h1>
-        <p className="mt-1 text-sm text-muted">
-          Store your files privately. Only you can see them.
-        </p>
+    <div className="flex flex-1 flex-col">
+      <header className="border-b border-line">
+        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-4">
+          <Logo />
+          <nav className="flex items-center gap-2 text-sm">
+            <Link href="/login" className="rounded-md px-3 py-1.5 hover:bg-black/5">
+              Log in
+            </Link>
+            <Link
+              href="/signup"
+              className="rounded-md bg-accent px-3 py-1.5 font-medium text-white hover:bg-accent-dark"
+            >
+              Create account
+            </Link>
+          </nav>
+        </div>
+      </header>
 
-        <form onSubmit={submit} className="mt-6 space-y-4">
-          <label className="block text-sm">
-            Email
-            <input
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className={input}
-            />
-          </label>
-          <label className="block text-sm">
-            Password
-            <input
-              type="password"
-              required
-              minLength={mode === 'signup' ? 8 : undefined}
-              maxLength={72}
-              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className={input}
-            />
-            {mode === 'signup' && (
-              <span className="mt-1 block text-xs text-muted">At least 8 characters.</span>
-            )}
-          </label>
-
-          {error && (
-            <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-              {error}
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-12">
+        <div className="grid gap-12 md:grid-cols-[1fr_340px] md:items-start">
+          <section>
+            <h1 className="text-3xl font-semibold leading-tight">
+              Vaultra is a private place to keep your files.
+            </h1>
+            <p className="mt-4 text-muted">
+              Make an account, upload photos, videos and documents, and download them
+              from any device later. Vaultra sorts each file into photos, videos,
+              documents or other, and other users can&apos;t see your files.
             </p>
-          )}
 
-          <button
-            type="submit"
-            disabled={busy}
-            className="w-full rounded-md bg-accent py-2 text-sm font-medium text-white hover:bg-accent-dark disabled:opacity-60"
-          >
-            {busy ? 'Please wait…' : mode === 'login' ? 'Log in' : 'Create account'}
-          </button>
-        </form>
+            <h2 className="mt-10 font-semibold">How it works</h2>
+            <ol className="mt-3 list-decimal space-y-2 pl-5 text-muted">
+              <li>You pick a file. The server checks its size and type and gives your browser a short-lived upload link.</li>
+              <li>Your browser sends the file straight to Backblaze B2 cloud storage, so the file never passes through the Vaultra server.</li>
+              <li>To download, Vaultra gives you a link that only works for 15 minutes.</li>
+            </ol>
 
-        <p className="mt-6 text-sm text-muted">
-          {mode === 'login' ? 'No account yet? ' : 'Already have an account? '}
-          <button
-            type="button"
-            onClick={() => {
-              setMode(mode === 'login' ? 'signup' : 'login')
-              setError(null)
-            }}
-            className="text-accent underline underline-offset-2"
-          >
-            {mode === 'login' ? 'Create one' : 'Log in'}
-          </button>
-        </p>
-        <p className="mt-8 text-xs text-muted">
-          The server sleeps when nobody is using it, so the first request can take up to a minute.
-        </p>
-      </div>
-    </main>
+            <h2 className="mt-10 font-semibold">Good to know</h2>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-muted">
+              <li>Files can be up to 100 MB each.</li>
+              <li>It runs on free hosting, so the first page load after a quiet spell can take up to a minute.</li>
+              <li>Vaultra is a portfolio project. Don&apos;t store anything sensitive in it.</li>
+            </ul>
+
+            <div className="mt-10 flex flex-wrap gap-3">
+              <Link
+                href="/signup"
+                className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-dark"
+              >
+                Create an account
+              </Link>
+              <Link href="/login" className="rounded-md border border-line px-4 py-2 text-sm hover:bg-black/5">
+                Log in
+              </Link>
+            </div>
+          </section>
+
+          <aside>
+            <p className="mb-2 text-xs text-muted">What your file list looks like</p>
+            <div className="rounded-md border border-line bg-white p-4" aria-hidden>
+              <div className="flex gap-3 border-b border-line pb-2 text-xs text-muted">
+                <span className="text-ink">All files 4</span>
+                <span>Photos 1</span>
+                <span>Videos 1</span>
+                <span>Documents 1</span>
+              </div>
+              <ul className="divide-y divide-line">
+                {SAMPLE.map((f) => (
+                  <li key={f.name} className="flex items-center gap-3 py-2.5">
+                    <span className={`w-10 shrink-0 rounded py-1 text-center font-mono text-[10px] ${f.color}`}>
+                      {f.badge}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-sm">{f.name}</span>
+                    <span className="text-xs text-muted">{f.meta}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </main>
+
+      <SiteFooter />
+    </div>
   )
 }

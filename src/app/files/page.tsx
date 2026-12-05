@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Logo } from '@/components/Logo'
+import { SiteFooter } from '@/components/SiteFooter'
 import { useAuth } from '@/lib/auth'
 import { api, ApiError, formatDate, formatSize, type Category, type VaultFile } from '@/lib/api'
 
@@ -52,7 +53,7 @@ export default function FilesPage() {
 
   // Not signed in: back to the sign-in page
   useEffect(() => {
-    if (!loading && !user) router.replace('/')
+    if (!loading && !user) router.replace('/login')
   }, [loading, user, router])
 
   const load = useCallback(async () => {
@@ -112,6 +113,22 @@ export default function FilesPage() {
     }
   }
 
+  async function deleteAccount() {
+    if (
+      !window.confirm(
+        `Delete your account and all ${files.length} of your files? This can't be undone.`,
+      )
+    )
+      return
+    try {
+      await api.deleteAccount()
+      logout()
+      router.replace('/')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not delete the account')
+    }
+  }
+
   if (loading || !user) {
     return <main className="flex flex-1 items-center justify-center text-muted">Loading…</main>
   }
@@ -131,7 +148,7 @@ export default function FilesPage() {
             <button
               onClick={() => {
                 logout()
-                router.replace('/')
+                router.replace('/login')
               }}
               className="rounded-md border border-line px-3 py-1.5 text-ink hover:bg-black/5"
             >
@@ -285,7 +302,14 @@ export default function FilesPage() {
             ))}
           </ul>
         )}
+        <div className="mt-16 border-t border-line pt-6 text-sm">
+          <button onClick={deleteAccount} className="text-red-700 underline underline-offset-2">
+            Delete account
+          </button>
+          <span className="ml-2 text-muted">Removes your account and every file in it.</span>
+        </div>
       </main>
+      <SiteFooter />
     </div>
   )
 }

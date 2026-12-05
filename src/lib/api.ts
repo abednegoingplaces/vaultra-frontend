@@ -145,6 +145,9 @@ export const api = {
 
   deleteFile: (id: string) => request<void>(`/files/${id}`, { method: 'DELETE' }),
 
+  /** Deletes the account and every file in it. */
+  deleteAccount: () => request<void>('/auth/me', { method: 'DELETE' }),
+
   /** The whole upload: ask for a URL, send the bytes to B2, then confirm. */
   async upload(file: File, onProgress: (percent: number) => void): Promise<VaultFile> {
     const contentType = file.type || 'application/octet-stream'
