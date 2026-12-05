@@ -2,7 +2,7 @@
 
 Private file storage in the browser: sign up, upload files (they go straight to Backblaze B2), see them sorted by category, download and delete.
 
-**Live:** https://vaultra-frontend.vercel.app · **API:** [vaultra-backend](https://github.com/abednegoingplaces/vaultra-backend)
+**Live:** https://vaultra-frontend.vercel.app | **API:** [vaultra-backend](https://github.com/abednegoingplaces/vaultra-backend)
 
 ## Tech stack
 

@@ -1,8 +1,6 @@
 'use client'
 
-// ── Global sign-in state ────────────────────────────────────────────────
-// Wraps the app (see layout.tsx). Restores the user from localStorage,
-// checks the token with /auth/me, and exposes login / signup / logout.
+// Signed-in user, restored from localStorage and checked with /auth/me.
 
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { api, tokenStore, type User } from '@/lib/api'

@@ -25,10 +25,10 @@ const ICONS: Record<Category, string> = {
 }
 
 const COLORS: Record<Category, string> = {
-  photo: 'bg-emerald-500/15 text-emerald-300',
-  video: 'bg-rose-500/15 text-rose-300',
-  document: 'bg-sky-500/15 text-sky-300',
-  other: 'bg-slate-500/15 text-slate-300',
+  photo: 'bg-[#e4ede6] text-[#2f5a3a]',
+  video: 'bg-[#f1e4e0] text-[#7a3b2c]',
+  document: 'bg-[#e2e8ef] text-[#2e4a66]',
+  other: 'bg-[#e9e6e0] text-[#57534c]',
 }
 
 interface UploadState {
@@ -113,7 +113,7 @@ export default function FilesPage() {
   }
 
   if (loading || !user) {
-    return <main className="flex flex-1 items-center justify-center text-slate-500">Loading…</main>
+    return <main className="flex flex-1 items-center justify-center text-muted">Loading…</main>
   }
 
   const shown = tab === 'all' ? files : files.filter((f) => f.category === tab)
@@ -123,17 +123,17 @@ export default function FilesPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="border-b border-white/10">
+      <header className="border-b border-line">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
           <Logo />
           <div className="flex items-center gap-4 text-sm">
-            <span className="hidden text-slate-400 sm:inline">{user.email}</span>
+            <span className="hidden text-muted sm:inline">{user.email}</span>
             <button
               onClick={() => {
                 logout()
                 router.replace('/')
               }}
-              className="rounded-lg border border-white/10 px-3 py-1.5 text-slate-300 hover:bg-white/5"
+              className="rounded-md border border-line px-3 py-1.5 text-ink hover:bg-black/5"
             >
               Log out
             </button>
@@ -144,14 +144,14 @@ export default function FilesPage() {
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Your files</h1>
-            <p className="mt-1 text-sm text-slate-400">
+            <h1 className="text-xl font-semibold">Your files</h1>
+            <p className="mt-1 text-sm text-muted">
               {files.length} {files.length === 1 ? 'file' : 'files'} · {formatSize(totalSize)}
             </p>
           </div>
           <button
             onClick={() => inputRef.current?.click()}
-            className="rounded-lg bg-indigo-500 px-4 py-2 font-medium text-white hover:bg-indigo-400"
+            className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-dark"
           >
             Upload files
           </button>
@@ -179,8 +179,8 @@ export default function FilesPage() {
             setDragging(false)
             uploadFiles(e.dataTransfer.files)
           }}
-          className={`mt-6 rounded-xl border-2 border-dashed p-6 text-center text-sm transition ${
-            dragging ? 'border-indigo-400 bg-indigo-500/10 text-indigo-200' : 'border-white/10 text-slate-500'
+          className={`mt-6 rounded-md border-2 border-dashed p-6 text-center text-sm transition ${
+            dragging ? 'border-accent bg-accent/5 text-accent' : 'border-line text-muted'
           }`}
         >
           Drag files here to upload (up to 100 MB each)
@@ -190,25 +190,25 @@ export default function FilesPage() {
         {uploads.length > 0 && (
           <ul className="mt-4 space-y-2">
             {uploads.map((u) => (
-              <li key={u.id} className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3 text-sm">
+              <li key={u.id} className="rounded-md border border-line bg-white px-4 py-3 text-sm">
                 <div className="flex justify-between gap-4">
                   <span className="truncate">{u.name}</span>
                   {u.error ? (
                     <button
-                      className="shrink-0 text-slate-400 hover:text-white"
+                      className="shrink-0 text-muted hover:text-ink"
                       onClick={() => setUploads((list) => list.filter((x) => x.id !== u.id))}
                     >
                       Dismiss
                     </button>
                   ) : (
-                    <span className="shrink-0 text-slate-400">{u.percent}%</span>
+                    <span className="shrink-0 text-muted">{u.percent}%</span>
                   )}
                 </div>
                 {u.error ? (
-                  <p className="mt-1 text-red-300">{u.error}</p>
+                  <p className="mt-1 text-red-700">{u.error}</p>
                 ) : (
-                  <div className="mt-2 h-1.5 overflow-hidden rounded bg-white/10">
-                    <div className="h-full bg-indigo-400 transition-all" style={{ width: `${u.percent}%` }} />
+                  <div className="mt-2 h-1.5 overflow-hidden rounded bg-line">
+                    <div className="h-full bg-accent transition-all" style={{ width: `${u.percent}%` }} />
                   </div>
                 )}
               </li>
@@ -217,24 +217,24 @@ export default function FilesPage() {
         )}
 
         {/* Tabs */}
-        <nav className="mt-8 flex gap-1 overflow-x-auto border-b border-white/10 text-sm">
+        <nav className="mt-8 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line text-sm">
           {TABS.map((t) => (
             <button
               key={t.key}
               onClick={() => setTab(t.key)}
               className={`-mb-px whitespace-nowrap border-b-2 px-3 py-2 transition ${
                 tab === t.key
-                  ? 'border-indigo-400 text-white'
-                  : 'border-transparent text-slate-400 hover:text-white'
+                  ? 'border-accent text-ink'
+                  : 'border-transparent text-muted hover:text-ink'
               }`}
             >
-              {t.label} <span className="text-slate-500">{count(t.key)}</span>
+              {t.label} <span className="text-muted">{count(t.key)}</span>
             </button>
           ))}
         </nav>
 
         {error && (
-          <p role="alert" className="mt-4 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300">
+          <p role="alert" className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
             {error}{' '}
             <button
               className="underline"
@@ -251,13 +251,13 @@ export default function FilesPage() {
 
         {/* File list */}
         {fetching ? (
-          <p className="py-16 text-center text-slate-500">Loading your files…</p>
+          <p className="py-16 text-center text-muted">Loading your files…</p>
         ) : shown.length === 0 ? (
-          <p className="py-16 text-center text-slate-500">
+          <p className="py-16 text-center text-muted">
             {files.length === 0 ? 'No files yet. Upload your first one above.' : 'Nothing in this category yet.'}
           </p>
         ) : (
-          <ul className="divide-y divide-white/5">
+          <ul className="divide-y divide-line">
             {shown.map((f) => (
               <li key={f.id} className="flex items-center gap-4 py-3">
                 <span className={`w-12 shrink-0 rounded-md py-1.5 text-center font-mono text-[10px] ${COLORS[f.category]}`}>
@@ -265,19 +265,19 @@ export default function FilesPage() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate">{f.filename}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-muted">
                     {formatSize(f.size_bytes)} · {formatDate(f.created_at)}
                   </p>
                 </div>
                 <button
                   onClick={() => download(f)}
-                  className="rounded-lg px-3 py-1.5 text-sm text-slate-300 hover:bg-white/5"
+                  className="rounded-md px-3 py-1.5 text-sm text-ink hover:bg-black/5"
                 >
                   Download
                 </button>
                 <button
                   onClick={() => remove(f)}
-                  className="rounded-lg px-3 py-1.5 text-sm text-red-300 hover:bg-red-500/10"
+                  className="rounded-md px-3 py-1.5 text-sm text-red-700 hover:bg-red-50"
                 >
                   Delete
                 </button>

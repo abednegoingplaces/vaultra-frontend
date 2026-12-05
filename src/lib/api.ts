@@ -1,12 +1,9 @@
-// ── Vaultra API client ──────────────────────────────────────────────────
-// The one place that talks to the FastAPI backend. Pages import from here
-// and never call fetch() against the backend themselves.
+// All calls to the FastAPI backend go through this file.
 
 export const API_BASE = (
   process.env.NEXT_PUBLIC_API_BASE || 'https://vaultra-backend-3myk.onrender.com'
 ).replace(/\/$/, '')
 
-// ── Types (match the backend's response shapes) ─────────────────────────
 export type Category = 'photo' | 'video' | 'document' | 'other'
 
 export interface User {
@@ -38,7 +35,7 @@ export interface FileList {
   offset: number
 }
 
-// ── Token storage (browser only) ────────────────────────────────────────
+// Token storage (browser only)
 const TOKEN_KEY = 'vaultra_token'
 const USER_KEY = 'vaultra_user'
 
@@ -74,7 +71,6 @@ export class ApiError extends Error {
   }
 }
 
-// ── Core request helper ─────────────────────────────────────────────────
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers)
   if (init.body && !headers.has('Content-Type')) {
@@ -88,7 +84,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     res = await fetch(`${API_BASE}${path}`, { ...init, headers })
   } catch {
     throw new ApiError(
-      'Could not reach the server. It may be waking up — try again in a few seconds.',
+      'Could not reach the server. It may be starting up, so try again in a few seconds.',
       0,
     )
   }
@@ -102,7 +98,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return data as T
 }
 
-// ── Upload straight to Backblaze B2 with progress ───────────────────────
+// Upload straight to Backblaze B2 with progress
 // fetch() can't report upload progress, so this uses XMLHttpRequest.
 function putWithProgress(
   url: string,
@@ -126,7 +122,6 @@ function putWithProgress(
   })
 }
 
-// ── Endpoints ───────────────────────────────────────────────────────────
 export const api = {
   signup: (email: string, password: string) =>
     request<AuthResponse>('/auth/signup', {
@@ -169,7 +164,6 @@ export const api = {
   },
 }
 
-// ── Small formatting helpers ────────────────────────────────────────────
 export function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
   const units = ['KB', 'MB', 'GB']

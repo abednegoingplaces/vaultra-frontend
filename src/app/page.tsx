@@ -1,11 +1,14 @@
 'use client'
 
-// Sign in / sign up. Signed-in users go straight to their files.
+// Sign in or create an account. Signed-in users go straight to /files.
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Logo } from '@/components/Logo'
 import { useAuth } from '@/lib/auth'
+
+const input =
+  'mt-1 w-full rounded-md border border-line bg-white px-3 py-2 outline-none focus:border-accent'
 
 export default function Home() {
   const { user, loading, login, signup } = useAuth()
@@ -37,89 +40,75 @@ export default function Home() {
 
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-16">
-      <div className="grid w-full max-w-5xl items-center gap-12 md:grid-cols-2">
-        <section>
-          <Logo />
-          <h1 className="mt-8 text-4xl font-semibold leading-tight tracking-tight md:text-5xl">
-            Your files, <span className="text-indigo-400">only yours.</span>
-          </h1>
-          <p className="mt-4 max-w-md text-slate-400">
-            Upload photos, videos and documents. Vaultra sorts them for you, and every
-            file goes straight to private cloud storage. Nobody else can see them.
-          </p>
-          <ul className="mt-8 space-y-2 text-sm text-slate-400">
-            <li>• Private to your account, with expiring download links</li>
-            <li>• Sorted into photos, videos, documents and other</li>
-            <li>• Uploads go directly to storage, with a live progress bar</li>
-          </ul>
-        </section>
+      <div className="w-full max-w-sm">
+        <Logo />
+        <h1 className="mt-6 text-2xl font-semibold">
+          {mode === 'login' ? 'Log in' : 'Create an account'}
+        </h1>
+        <p className="mt-1 text-sm text-muted">
+          Store your files privately. Only you can see them.
+        </p>
 
-        <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-8">
-          <div className="mb-6 flex rounded-lg bg-white/5 p-1 text-sm">
-            {(['login', 'signup'] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => {
-                  setMode(m)
-                  setError(null)
-                }}
-                className={`flex-1 rounded-md py-2 transition ${
-                  mode === m ? 'bg-indigo-500 text-white' : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                {m === 'login' ? 'Log in' : 'Create account'}
-              </button>
-            ))}
-          </div>
-
-          <form onSubmit={submit} className="space-y-4">
-            <label className="block">
-              <span className="text-sm text-slate-400">Email</span>
-              <input
-                type="email"
-                required
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2.5 outline-none focus:border-indigo-400"
-              />
-            </label>
-            <label className="block">
-              <span className="text-sm text-slate-400">Password</span>
-              <input
-                type="password"
-                required
-                minLength={mode === 'signup' ? 8 : undefined}
-                maxLength={72}
-                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2.5 outline-none focus:border-indigo-400"
-              />
-              {mode === 'signup' && (
-                <span className="mt-1 block text-xs text-slate-500">At least 8 characters.</span>
-              )}
-            </label>
-
-            {error && (
-              <p role="alert" className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300">
-                {error}
-              </p>
+        <form onSubmit={submit} className="mt-6 space-y-4">
+          <label className="block text-sm">
+            Email
+            <input
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className={input}
+            />
+          </label>
+          <label className="block text-sm">
+            Password
+            <input
+              type="password"
+              required
+              minLength={mode === 'signup' ? 8 : undefined}
+              maxLength={72}
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={input}
+            />
+            {mode === 'signup' && (
+              <span className="mt-1 block text-xs text-muted">At least 8 characters.</span>
             )}
+          </label>
 
-            <button
-              type="submit"
-              disabled={busy}
-              className="w-full rounded-lg bg-indigo-500 py-2.5 font-medium text-white transition hover:bg-indigo-400 disabled:opacity-60"
-            >
-              {busy ? 'Please wait…' : mode === 'login' ? 'Log in' : 'Create account'}
-            </button>
-            <p className="text-center text-xs text-slate-500">
-              The server sleeps when idle, so the first request can take up to a minute.
+          {error && (
+            <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+              {error}
             </p>
-          </form>
-        </section>
+          )}
+
+          <button
+            type="submit"
+            disabled={busy}
+            className="w-full rounded-md bg-accent py-2 text-sm font-medium text-white hover:bg-accent-dark disabled:opacity-60"
+          >
+            {busy ? 'Please wait…' : mode === 'login' ? 'Log in' : 'Create account'}
+          </button>
+        </form>
+
+        <p className="mt-6 text-sm text-muted">
+          {mode === 'login' ? 'No account yet? ' : 'Already have an account? '}
+          <button
+            type="button"
+            onClick={() => {
+              setMode(mode === 'login' ? 'signup' : 'login')
+              setError(null)
+            }}
+            className="text-accent underline underline-offset-2"
+          >
+            {mode === 'login' ? 'Create one' : 'Log in'}
+          </button>
+        </p>
+        <p className="mt-8 text-xs text-muted">
+          The server sleeps when nobody is using it, so the first request can take up to a minute.
+        </p>
       </div>
     </main>
   )
